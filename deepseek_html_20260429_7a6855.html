@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iSomriures Alzira · Clínica Dental de Vanguardia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           RESET & VARIABLES
+           ============================================ */
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary: #3AB5D1;
+            --primary-dark: #2A9AB8;
+            --primary-light: #EAF7FB;
+            --white: #FFFFFF;
+            --gray: #6b7b84;
+            --light-gray: #F5F7F9;
+            --black: #1a1a1a;
+            --ease: cubic-bezier(0.22,1,0.36,1);
+            --font-serif: 'Playfair Display', serif;
+            --font-sans: 'Inter', sans-serif;
+            --radius: 12px;
+        }
+        html{scroll-behavior:smooth}
+        body{
+            font-family:var(--font-sans);
+            color:var(--black);
+            background:var(--white);
+            overflow-x:hidden;
+            line-height:1.6;
+            cursor:auto;
+        }
+        @media(min-width:769px){body{cursor:none}}
+
+        /* ============================================
+           CURSOR PERSONALIZADO
+           ============================================ */
+        #cursor-dot,#cursor-ring{display:none}
+        @media(min-width:769px){
+            #cursor-dot{
+                display:block; width:8px; height:8px;
+                background:var(--primary);
+                border-radius:50%;
+                position:fixed; pointer-events:none; z-index:9999;
+                transform:translate(-50%,-50%);
+                transition:width 0.2s var(--ease),height 0.2s var(--ease);
+                mix-blend-mode:multiply;
+            }
+            #cursor-ring{
+                display:block; width:32px; height:32px;
+                border:1.5px solid var(--primary);
+                border-radius:50%;
+                position:fixed; pointer-events:none; z-index:9998;
+                transform:translate(-50%,-50%);
+                opacity:0.45;
+                transition:width 0.3s var(--ease),height 0.3s var(--ease),opacity 0.3s var(--ease);
+            }
+            .hoverable:hover ~ #cursor-dot{width:18px;height:18px}
+            .hoverable:hover ~ #cursor-ring{width:54px;height:54px;opacity:0.2}
+        }
+
+        /* ============================================
+           LOADER
+           ============================================ */
+        #loader{
+            position:fixed;inset:0;z-index:8000;
+            background:var(--primary);
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:25px;
+            transition:opacity 0.8s var(--ease),visibility 0.8s var(--ease);
+        }
+        #loader.hidden{opacity:0;visibility:hidden}
+        .loader-logo{
+            font-family:var(--font-serif); font-size:42px; font-weight:300; color:#fff; letter-spacing:3px;
+            opacity:0;
+            animation:fadeLoader 1s var(--ease) 0.2s forwards;
+        }
+        @keyframes fadeLoader{to{opacity:1}}
+        .loader-bar{
+            width:120px; height:2px;
+            background:rgba(255,255,255,0.2);
+            overflow:hidden; position:relative;
+        }
+        .loader-bar::after{
+            content:''; position:absolute; inset:0; left:-100%; width:100%; background:#fff;
+            animation:fillLoader 1.2s var(--ease) 0.3s forwards;
+        }
+        @keyframes fillLoader{to{left:0}}
+
+        /* ============================================
+           BARRA DE PROGRESO SCROLL
+           ============================================ */
+        #scroll-progress{
+            position:fixed;top:0;left:0;height:3px;
+            background:var(--primary);
+            z-index:700;
+            width:0%;
+            transition:width 0.05s linear;
+        }
+
+        /* ============================================
+           BOTÓN VOLVER ARRIBA
+           ============================================ */
+        #back-to-top{
+            position:fixed;bottom:30px;right:30px;z-index:600;
+            width:44px;height:44px;
+            background:var(--primary);
+            border:none; border-radius:50%;
+            cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            opacity:0; transform:scale(0.8);
+            transition:opacity 0.3s var(--ease),transform 0.3s var(--ease),background 0.2s;
+            box-shadow:0 4px 16px rgba(58,181,209,0.3);
+            pointer-events:none;
+        }
+        #back-to-top.visible{opacity:1;transform:scale(1);pointer-events:auto}
+        #back-to-top:hover{background:var(--primary-dark)}
+        #back-to-top svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+
+        /* ============================================
+           NAV
+           ============================================ */
+        nav{
+            position:sticky;top:0;z-index:500;
+            background:rgba(255,255,255,0.92);
+            backdrop-filter:blur(12px);
+            padding:16px 40px;
+            display:flex; justify-content:space-between; align-items:center;
+            border-bottom:1px solid rgba(0,0,0,0.05);
+        }
+        .logo{
+            font-family:var(--font-serif); font-size:24px; font-weight:600; color:var(--primary); text-decoration:none;
+            letter-spacing:0.5px;
+            display:flex; align-items:center; gap:8px;
+        }
+        .logo svg{width:28px; height:28px; fill:none; stroke:var(--primary); stroke-width:2;}
+        .nav-links{display:flex; gap:28px; align-items:center;}
+        .nav-links a{
+            text-decoration:none; color:var(--gray); font-size:14px; font-weight:500;
+            transition:color 0.2s; position:relative;
+        }
+        .nav-links a::after{
+            content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px;
+            background:var(--primary); transition:width 0.3s var(--ease);
+        }
+        .nav-links a:hover{color:var(--primary)}
+        .nav-links a:hover::after{width:100%}
+        .btn-nav{
+            background:var(--primary); color:#fff;
+            padding:10px 24px; border-radius:6px; font-size:14px; font-weight:500; text-decoration:none;
+            transition:background 0.3s,transform 0.15s var(--ease);
+            white-space:nowrap;
+        }
+        .btn-nav:hover{background:var(--primary-dark);transform:translateY(-1px)}
+
+        /* Menú hamburguesa móvil */
+        .menu-toggle{display:none; flex-direction:column; gap:5px; cursor:pointer; background:none; border:none; padding:5px;}
+        .menu-toggle span{display:block; width:25px; height:2px; background:var(--primary); transition:all 0.3s var(--ease);}
+        .nav-mobile{display:none; flex-direction:column; gap:10px; padding:20px; background:rgba(255,255,255,0.95); position:absolute; top:100%; left:0; right:0; box-shadow:0 8px 24px rgba(0,0,0,0.08); border-bottom:1px solid rgba(0,0,0,0.05);}
+        .nav-mobile.open{display:flex}
+        .nav-mobile a{text-decoration:none; color:var(--gray); font-size:16px; font-weight:500; padding:8px 0; border-bottom:1px solid rgba(0,0,0,0.03);}
+        .nav-mobile a:last-child{border:none}
+        .nav-mobile .btn-nav{display:inline-block; margin-top:8px; text-align:center;}
+
+        /* ============================================
+           HERO (fachada)
+           ============================================ */
+        .hero{
+            display:flex; align-items:center; min-height:85vh;
+            background:linear-gradient(135deg, var(--primary-light) 0%, #ffffff 100%);
+            padding:60px 40px; gap:60px; position:relative; overflow:hidden;
+        }
+        .hero-content{flex:1; z-index:2;}
+        .hero-content h1{
+            font-family:var(--font-serif); font-size:62px; font-weight:400; line-height:1.1; color:var(--primary); margin-bottom:18px; letter-spacing:-0.5px;
+        }
+        .hero-content h1 em{font-style:italic; color:var(--primary-dark);}
+        .hero-content p{font-size:18px; color:var(--gray); max-width:480px; margin-bottom:32px; font-weight:300;}
+        .hero-buttons{display:flex; gap:16px; flex-wrap:wrap;}
+        .btn-primary{
+            background:var(--primary); color:#fff; padding:14px 32px; border-radius:8px; text-decoration:none; font-weight:500;
+            transition:background 0.3s,transform 0.15s var(--ease),box-shadow 0.3s;
+        }
+        .btn-primary:hover{background:var(--primary-dark); transform:translateY(-2px); box-shadow:0 8px 20px rgba(58,181,209,0.25);}
+        .btn-outline{
+            border:2px solid var(--primary); color:var(--primary); padding:12px 30px; border-radius:8px; text-decoration:none; font-weight:500;
+            transition:all 0.3s var(--ease),transform 0.15s var(--ease);
+        }
+        .btn-outline:hover{background:var(--primary); color:#fff; transform:translateY(-2px);}
+
+        /* Contadores */
+        .hero-stats{
+            display:flex; gap:40px; margin-top:40px; padding-top:30px; border-top:1px solid rgba(0,0,0,0.06);
+        }
+        .stat-item .value{
+            font-family:var(--font-serif); font-size:38px; font-weight:300; color:var(--primary); line-height:1;
+        }
+        .stat-item .label{font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--gray); font-weight:500; margin-top:4px;}
+
+        /* Lado visual del hero */
+        .hero-visual{flex:1; position:relative; display:flex; justify-content:center; align-items:center; min-height:400px; z-index:1;}
+        .hero-visual img{
+            max-width:100%; height:auto; border-radius:16px; box-shadow:0 16px 40px rgba(58,181,209,0.15);
+            position:relative; z-index:2; transition:transform 0.4s var(--ease);
+            object-fit:cover; aspect-ratio:4/3;
+        }
+        .hero-wave{
+            position:absolute; bottom:0; left:0; right:0; height:80px; opacity:0.12;
+            animation:waveFloat 5s ease-in-out infinite; z-index:1;
+        }
+        @keyframes waveFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+        /* Partículas */
+        #particles-container{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0;}
+        .particle{
+            position:absolute; border-radius:50%;
+            background:rgba(58,181,209,0.15);
+            animation:floatParticle linear infinite;
+        }
+        @keyframes floatParticle{
+            0%{transform:translateY(110%);opacity:0}
+            10%{opacity:1} 90%{opacity:0.4}
+            100%{transform:translateY(-120%);opacity:0}
+        }
+
+        /* Cards flotantes */
+        .float-card{
+            position:absolute; background:rgba(255,255,255,0.85); backdrop-filter:blur(8px);
+            border:1px solid rgba(255,255,255,0.3); border-radius:12px; padding:16px 22px;
+            box-shadow:0 8px 24px rgba(0,0,0,0.06); animation:floatCard 6s ease-in-out infinite;
+            z-index:3; font-size:14px; color:var(--gray);
+        }
+        .float-card .number{font-family:var(--font-serif); font-size:28px; font-weight:400; color:var(--primary);}
+        .float-card .sub{font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:0.7;}
+        .float-card-1{top:8%; right:0; animation-delay:0s;}
+        .float-card-2{bottom:12%; left:0; animation-delay:1.8s;}
+        @keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+        /* ============================================
+           STRIP
+           ============================================ */
+        .strip{
+            background:var(--primary); color:#fff;
+            padding:18px 40px; display:flex; justify-content:space-around; flex-wrap:wrap; gap:16px; text-align:center;
+            position:relative; overflow:hidden;
+        }
+        .strip::before{
+            content:''; position:absolute; inset:0;
+            background:linear-gradient(90deg, var(--primary-dark), var(--primary), #8bd3e6, var(--primary));
+            background-size:300% 100%;
+            animation:shimmerStrip 8s linear infinite;
+        }
+        @keyframes shimmerStrip{0%{background-position:0%}100%{background-position:300%}}
+        .strip-item{
+            position:relative; z-index:1; font-size:14px; font-weight:400; opacity:0.9;
+            display:flex; align-items:center; gap:6px; text-decoration:none; color:#fff;
+        }
+        .strip-item strong{font-size:20px; display:block; font-weight:500;}
+        .strip-item:hover{opacity:1;}
+
+        /* ============================================
+           SCROLL REVEAL
+           ============================================ */
+        .reveal{opacity:0; transform:translateY(40px); transition:all 0.9s var(--ease);}
+        .reveal.in{opacity:1; transform:translateY(0);}
+        .reveal-left{opacity:0; transform:translateX(-50px); transition:all 0.9s var(--ease);}
+        .reveal-left.in{opacity:1; transform:translateX(0);}
+        .reveal-right{opacity:0; transform:translateX(50px); transition:all 0.9s var(--ease);}
+        .reveal-right.in{opacity:1; transform:translateX(0);}
+        .reveal-scale{opacity:0; transform:scale(0.95); transition:all 0.9s var(--ease);}
+        .reveal-scale.in{opacity:1; transform:scale(1);}
+        .stagger > *{opacity:0; transform:translateY(30px); transition:all 0.6s var(--ease);}
+        .stagger.in > *:nth-child(1){opacity:1; transform:none; transition-delay:0s;}
+        .stagger.in > *:nth-child(2){opacity:1; transform:none; transition-delay:0.08s;}
+        .stagger.in > *:nth-child(3){opacity:1; transform:none; transition-delay:0.16s;}
+        .stagger.in > *:nth-child(4){opacity:1; transform:none; transition-delay:0.24s;}
+        .stagger.in > *:nth-child(5){opacity:1; transform:none; transition-delay:0.32s;}
+        .stagger.in > *:nth-child(6){opacity:1; transform:none; transition-delay:0.40s;}
+        .stagger.in > *:nth-child(7){opacity:1; transform:none; transition-delay:0.48s;}
+        .stagger.in > *:nth-child(8){opacity:1; transform:none; transition-delay:0.56s;}
+
+        /* ============================================
+           SECCIONES GENERALES
+           ============================================ */
+        .section-padding{padding:90px 40px}
+        .container{max-width:1100px; margin:0 auto}
+        .two-col{
+            display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;
+        }
+        .two-col img{
+            width:100%; height:auto; border-radius:var(--radius);
+            box-shadow:0 8px 24px rgba(0,0,0,0.06);
+            object-fit:cover; aspect-ratio:4/3;
+        }
+        .section-label{
+            color:var(--primary); font-weight:600; text-transform:uppercase; font-size:13px; letter-spacing:1.5px; margin-bottom:6px;
+        }
+        h2.section-title{
+            font-family:var(--font-serif); font-size:40px; font-weight:400; color:var(--primary-dark); margin-bottom:14px; line-height:1.2;
+        }
+        h2.section-title em{font-style:italic; color:var(--primary);}
+        .section-desc{color:var(--gray); font-size:16px; font-weight:300; margin-bottom:24px; max-width:520px;}
+        .bg-light{background:var(--light-gray);}
+
+        /* Valores */
+        .values{display:flex; flex-direction:column; gap:18px;}
+        .value-item{
+            display:flex; gap:14px; align-items:flex-start;
+            transition:transform 0.25s var(--ease); cursor:default;
+        }
+        .value-item:hover{transform:translateX(6px);}
+        .value-icon{
+            background:var(--primary-light); padding:8px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            color:var(--primary); font-size:20px; width:38px; height:38px; flex-shrink:0;
+            transition:background 0.2s,color 0.2s;
+        }
+        .value-item:hover .value-icon{background:var(--primary); color:#fff;}
+        .value-item h4{font-weight:600; margin-bottom:2px; font-size:16px;}
+        .value-item p{color:var(--gray); font-size:14px;}
+
+        /* ============================================
+           TRATAMIENTOS
+           ============================================ */
+        .services-grid{
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:28px; margin-top:30px;
+        }
+        .service-card{
+            background:#fff; border-radius:16px; padding:32px 24px;
+            box-shadow:0 4px 16px rgba(0,0,0,0.04);
+            transition:transform 0.3s var(--ease),box-shadow 0.3s var(--ease);
+            text-align:center; position:relative; overflow:hidden; cursor:default;
+        }
+        .service-card::after{
+            content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+            background:var(--primary); transform:scaleX(0); transform-origin:left;
+            transition:transform 0.4s var(--ease);
+        }
+        .service-card:hover::after{transform:scaleX(1);}
+        .service-card:hover{transform:translateY(-6px); box-shadow:0 12px 32px rgba(0,0,0,0.08);}
+        .service-card img{
+            width:64px; height:64px; object-fit:contain; margin-bottom:14px; display:inline-block;
+            border-radius:8px;
+        }
+        .service-card h3{font-size:17px; font-weight:600; margin-bottom:6px;}
+        .service-card p{color:var(--gray); font-size:14px;}
+
+        /* ============================================
+           GALERÍA
+           ============================================ */
+        .gallery-grid{
+            display:grid; grid-template-columns:2fr 1fr 1fr; grid-template-rows:240px 240px; gap:6px; margin-top:30px;
+        }
+        .gallery-item{
+            overflow:hidden; position:relative; border-radius:8px;
+            background:var(--primary-dark);
+        }
+        .gallery-item img{
+            display:block; width:100%; height:100%; object-fit:cover; border:none;
+            transition:transform 0.6s var(--ease),opacity 0.4s;
+        }
+        .gallery-item:hover img{transform:scale(1.06); opacity:0.85;}
+        .gallery-item.tall{grid-row:span 2;}
+        .gallery-label{
+            position:absolute; bottom:10px; left:10px;
+            background:rgba(255,255,255,0.1); backdrop-filter:blur(4px);
+            border:1px solid rgba(255,255,255,0.15);
+            color:#fff; padding:4px 12px; font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+            border-radius:4px;
+            opacity:0; transform:translateY(6px);
+            transition:opacity 0.3s,transform 0.3s;
+        }
+        .gallery-item:hover .gallery-label{opacity:1; transform:translateY(0);}
+
+        /* ============================================
+           TESTIMONIOS
+           ============================================ */
+        .testimonials-grid{
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:30px; margin-top:30px;
+        }
+        .testimonial{
+            background:#fff; padding:30px 24px; border-radius:16px;
+            box-shadow:0 4px 16px rgba(0,0,0,0.04);
+            border-top:4px solid var(--primary);
+            transition:transform 0.25s var(--ease),box-shadow 0.25s;
+        }
+        .testimonial:hover{transform:translateY(-4px); box-shadow:0 8px 24px rgba(0,0,0,0.08);}
+        .testimonial p{font-style:italic; color:var(--gray); font-size:15px; margin-bottom:12px; line-height:1.7;}
+        .testimonial h4{font-weight:600; font-size:14px; color:var(--primary-dark);}
+        .stars{color:#f5b342; font-size:16px; margin-bottom:6px; letter-spacing:2px;}
+
+        /* ============================================
+           CONTACTO
+           ============================================ */
+        .contact-grid{
+            display:grid; grid-template-columns:1fr 1fr; gap:50px; margin-top:30px;
+        }
+        .contact-info{display:flex; flex-direction:column; gap:14px;}
+        .contact-item{
+            display:flex; gap:14px; align-items:center;
+            padding:14px 18px; background:#fff; border-radius:12px;
+            box-shadow:0 2px 8px rgba(0,0,0,0.03);
+            transition:transform 0.2s var(--ease),box-shadow 0.2s;
+            text-decoration:none; color:inherit;
+        }
+        .contact-item:hover{transform:translateX(4px); box-shadow:0 4px 16px rgba(0,0,0,0.06);}
+        .contact-item .icon{font-size:22px; color:var(--primary); width:32px; text-align:center;}
+        .contact-item h4{font-weight:500; font-size:14px; margin:0;}
+        .contact-item p{color:var(--gray); font-size:14px; margin:0;}
+        .contact-item a{color:var(--primary); text-decoration:none;}
+        .map-container{border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.04);}
+        .map-container iframe{width:100%; height:320px; border:none; display:block;}
+
+        /* ============================================
+           FAQ
+           ============================================ */
+        .faq-list{margin-top:26px; max-width:700px;}
+        .faq-item{border-bottom:1px solid rgba(0,0,0,0.06); overflow:hidden;}
+        .faq-question{
+            display:flex; justify-content:space-between; align-items:center;
+            padding:18px 0; cursor:pointer; font-weight:500; font-size:16px;
+            transition:color 0.2s; user-select:none;
+        }
+        .faq-question:hover{color:var(--primary);}
+        .faq-icon{
+            width:28px; height:28px; background:var(--primary-light); border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            transition:transform 0.4s var(--ease),background 0.3s; flex-shrink:0;
+        }
+        .faq-icon svg{width:12px; height:12px; stroke:var(--primary); fill:none; stroke-width:2.5; stroke-linecap:round; transition:stroke 0.2s;}
+        .faq-item.open .faq-icon{background:var(--primary); transform:rotate(45deg);}
+        .faq-item.open .faq-icon svg{stroke:#fff;}
+        .faq-answer{
+            max-height:0; overflow:hidden;
+            font-size:14px; color:var(--gray); line-height:1.7;
+            transition:max-height 0.5s var(--ease),padding 0.4s var(--ease);
+        }
+        .faq-item.open .faq-answer{max-height:200px; padding-bottom:18px;}
+
+        /* ============================================
+           CTA FINAL
+           ============================================ */
+        .cta-section{
+            background:var(--primary); padding:100px 40px; text-align:center;
+            position:relative; overflow:hidden;
+        }
+        .cta-section::before{
+            content:''; position:absolute; inset:0;
+            background:radial-gradient(ellipse at 25% 50%, var(--primary-dark) 0%, transparent 60%),
+                       radial-gradient(ellipse at 80% 20%, #8bd3e6 0%, transparent 50%);
+            animation:ctaBg 9s ease-in-out infinite alternate;
+        }
+        @keyframes ctaBg{0%{opacity:0.5}100%{opacity:0.95}}
+        .cta-section > *{position:relative; z-index:1;}
+        .cta-section h2{
+            font-family:var(--font-serif); font-size:48px; font-weight:300; color:#fff; margin-bottom:14px; line-height:1.15;
+        }
+        .cta-section h2 em{font-style:italic; opacity:0.8;}
+        .cta-section p{font-size:16px; color:rgba(255,255,255,0.8); max-width:480px; margin:0 auto 36px; font-weight:300; line-height:1.8;}
+        .cta-buttons{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+        .cta-white{
+            background:#fff; color:var(--primary-dark); padding:14px 34px; border-radius:8px;
+            text-decoration:none; font-weight:500; font-size:14px;
+            transition:transform 0.15s var(--ease),box-shadow 0.3s;
+        }
+        .cta-white:hover{transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+        .cta-ghost{
+            border:1px solid rgba(255,255,255,0.4); color:#fff;
+            padding:14px 34px; border-radius:8px;
+            text-decoration:none; font-weight:500; font-size:14px;
+            transition:border-color 0.2s,background 0.2s;
+        }
+        .cta-ghost:hover{border-color:#fff; background:rgba(255,255,255,0.08);}
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer{
+            background:var(--primary-dark); color:#fff; padding:60px 40px 20px;
+        }
+        footer .container{
+            max-width:1100px; margin:0 auto;
+            display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:40px;
+        }
+        footer .logo{color:#fff; display:inline-block; margin-bottom:10px;}
+        footer p{opacity:0.6; font-size:14px; font-weight:300; line-height:1.8;}
+        footer .footer-col h4{
+            font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+            color:rgba(255,255,255,0.4); margin-bottom:16px; font-weight:500;
+        }
+        footer .footer-col ul{list-style:none;}
+        footer .footer-col ul li{margin-bottom:8px;}
+        footer .footer-col ul a{
+            text-decoration:none; color:rgba(255,255,255,0.6); font-size:14px;
+            transition:color 0.2s; display:inline-flex; align-items:center; gap:4px;
+        }
+        footer .footer-col ul a::before{
+            content:''; width:0; height:1px; background:var(--primary);
+            transition:width 0.25s var(--ease);
+        }
+        footer .footer-col ul a:hover{color:#fff;}
+        footer .footer-col ul a:hover::before{width:12px;}
+        .footer-bottom{
+            border-top:1px solid rgba(255,255,255,0.08); margin-top:40px; padding-top:20px;
+            text-align:center; font-size:13px; opacity:0.4;
+        }
+
+        /* ============================================
+           RESPONSIVE
+           ============================================ */
+        @media(max-width:768px){
+            .section-padding{padding:60px 20px}
+            .hero{flex-direction:column; padding:40px 20px; gap:30px; min-height:auto;}
+            .hero-content h1{font-size:34px;}
+            .hero-content p{font-size:16px;}
+            .hero-stats{gap:16px; flex-wrap:wrap; justify-content:center;}
+            .stat-item .value{font-size:28px;}
+            .hero-visual{min-height:200px;}
+            .hero-visual img{max-width:90%;}
+            .float-card{display:none;}
+            .two-col{grid-template-columns:1fr; gap:30px;}
+            h2.section-title{font-size:30px;}
+            .services-grid{grid-template-columns:1fr 1fr;}
+            .gallery-grid{grid-template-columns:1fr 1fr; grid-template-rows:auto;}
+            .gallery-item.tall{grid-row:span 1;}
+            .contact-grid{grid-template-columns:1fr;}
+            footer .container{grid-template-columns:1fr; gap:30px;}
+            .cta-section h2{font-size:32px;}
+            .cta-section{padding:60px 20px;}
+            .nav-links{display:none;}
+            .menu-toggle{display:flex;}
+            nav{padding:14px 20px;}
+        }
+        @media(max-width:480px){
+            .services-grid{grid-template-columns:1fr;}
+            .hero-content h1{font-size:28px;}
+            .strip{flex-direction:column; align-items:center; gap:10px;}
+            .strip-item strong{font-size:18px;}
+        }
+        @media(min-width:769px){
+            .menu-toggle{display:none;}
+            .nav-mobile{display:none!important;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="loader-logo">iSomriures</div>
+        <div class="loader-bar"></div>
+    </div>
+
+    <!-- CURSOR -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- BARRA PROGRESO -->
+    <div id="scroll-progress"></div>
+
+    <!-- VOLVER ARRIBA -->
+    <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#" class="logo">
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            iSomriures
+        </a>
+        <div class="nav-links">
+            <a href="#nosotros">Nosotros</a>
+            <a href="#tratamientos">Tratamientos</a>
+            <a href="#galeria">Galería</a>
+            <a href="#testimonios">Testimonios</a>
+            <a href="#contacto">Contacto</a>
+            <a href="tel:962018811" class="btn-nav">Pedir Cita</a>
+        </div>
+        <button class="menu-toggle" aria-label="Menú">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-mobile">
+            <a href="#nosotros">Nosotros</a>
+            <a href="#tratamientos">Tratamientos</a>
+            <a href="#galeria">Galería</a>
+            <a href="#testimonios">Testimonios</a>
+            <a href="#contacto">Contacto</a>
+            <a href="tel:962018811" class="btn-nav">Pedir Cita</a>
+        </div>
+    </nav>
+
+    <!-- HERO (Fachada iSomriures) -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <div class="reveal">
+                <h1>Tu sonrisa,<br>nuestro <em>arte</em></h1>
+                <p>Odontología de vanguardia con el trato cercano del dentista de confianza. Dr. Rafa Vila y equipo en Alzira.</p>
+                <div class="hero-buttons">
+                    <a href="tel:962018811" class="btn-primary">Reservar cita</a>
+                    <a href="#tratamientos" class="btn-outline">Ver tratamientos</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="value" data-target="4.3" data-decimals="1" data-suffix="★">0.0</div>
+                        <div class="label">Google Maps</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" data-target="20" data-prefix="+" data-suffix="">0</div>
+                        <div class="label">Años activos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="value" data-target="2" data-suffix="">0</div>
+                        <div class="label">Centros</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div id="particles-container"></div>
+            <svg class="hero-wave" viewBox="0 0 1200 80" preserveAspectRatio="none" style="height:60px">
+                <path d="M0,40 C200,80 400,0 600,40 C800,80 1000,0 1200,40 L1200,80 L0,80 Z" fill="var(--primary)"/>
+            </svg>
+            <!-- FOTO 4: FACHADA (directamente en la misma carpeta) -->
+            <img src="fachada.jpg" alt="Fachada iSomriures Alzira" loading="lazy">
+            <div class="float-card float-card-1">
+                <div class="number">4.3★</div>
+                <div class="sub">Google Reviews</div>
+            </div>
+            <div class="float-card float-card-2">
+                <div class="number">+20</div>
+                <div class="sub">Años de experiencia</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STRIP -->
+    <div class="strip">
+        <div class="strip-item"><strong>4.3★</strong>Google Maps</div>
+        <div class="strip-item"><strong>+20</strong> años activos</div>
+        <div class="strip-item"><strong>2</strong> centros</div>
+        <a href="tel:962018811" class="strip-item"><strong>962 01 88 11</strong>Alzira</a>
+        <a href="tel:961730179" class="strip-item"><strong>96 173 01 79</strong>Cullera</a>
+    </div>
+
+    <!-- SOBRE NOSOTROS (Recepción) -->
+    <section class="section-padding" id="nosotros">
+        <div class="container two-col">
+            <div class="reveal-left">
+                <span class="section-label">Sobre nosotros</span>
+                <h2 class="section-title">La diferencia<br><em>iSomriures</em></h2>
+                <p class="section-desc">Combinamos la odontología moderna con el trato cercano de siempre. Sin el mercantilismo de las grandes cadenas, con toda la tecnología.</p>
+                <div class="values">
+                    <div class="value-item">
+                        <div class="value-icon">✓</div>
+                        <div><h4>Equipo Especializado</h4><p>Dr. Rafa Vila (Nº Col. 46002657) y profesionales en formación avanzada.</p></div>
+                    </div>
+                    <div class="value-item">
+                        <div class="value-icon">✓</div>
+                        <div><h4>Protocolo Personalizado</h4><p>Cada paciente recibe un tratamiento adaptado a sus necesidades.</p></div>
+                    </div>
+                    <div class="value-item">
+                        <div class="value-icon">✓</div>
+                        <div><h4>Tecnología de Vanguardia</h4><p>Microscopio clínico, radiología 3D y aparatología de última generación.</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal-right">
+                <!-- FOTO 3 o 6: RECEPCIÓN -->
+                <img src="recepcion.jpg" alt="Recepción iSomriures" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    <!-- TRATAMIENTOS (con todos los iconos y sillón) -->
+    <section class="section-padding bg-light" id="tratamientos">
+        <div class="container">
+            <div class="reveal">
+                <span class="section-label">Tratamientos</span>
+                <h2 class="section-title">Todo lo que necesitas para tu sonrisa</h2>
+            </div>
+            <div class="services-grid stagger">
+                <!-- FOTO 2: SILLÓN DENTAL destacado -->
+                <div class="service-card" style="grid-column:1/-1; background:var(--primary-light); padding:20px; display:flex; flex-direction:row; align-items:center; gap:24px; flex-wrap:wrap; text-align:left;">
+                    <img src="consulta.jpg" alt="Consulta iSomriures" style="width:200px; height:auto; border-radius:var(--radius); object-fit:cover;">
+                    <div>
+                        <h3 style="font-size:22px; color:var(--primary);">Tecnología de vanguardia</h3>
+                        <p style="max-width:500px;">Contamos con el mejor equipamiento para garantizar tratamientos precisos, cómodos y con los mejores resultados.</p>
+                    </div>
+                </div>
+
+                <!-- Iconos de tratamientos (directamente en la carpeta raíz) -->
+                <div class="service-card">
+                    <img src="2-doctor.png" alt="Odontología General">
+                    <h3>Odontología General</h3>
+                    <p>Revisiones periódicas, limpiezas y cuidado preventivo.</p>
+                </div>
+                <div class="service-card">
+                    <img src="4-tooth-cross.png" alt="Blanqueamiento">
+                    <h3>Blanqueamiento Dental</h3>
+                    <p>Recupera el brillo natural de tu sonrisa en una sola sesión.</p>
+                </div>
+                <div class="service-card">
+                    <img src="6-implant.png" alt="Implantes">
+                    <h3>Implantes Dentales</h3>
+                    <p>Solución permanente y natural para recuperar piezas perdidas.</p>
+                </div>
+                <div class="service-card">
+                    <img src="1-brackets.png" alt="Ortodoncia">
+                    <h3>Ortodoncia</h3>
+                    <p>Brackets e invisible aligner para una sonrisa perfecta.</p>
+                </div>
+                <div class="service-card">
+                    <img src="5-tooth-magnifier.png" alt="Odontopediatría">
+                    <h3>Odontopediatría</h3>
+                    <p>Atención especializada para los más pequeños, sin miedo.</p>
+                </div>
+                <div class="service-card">
+                    <img src="3-machine.png" alt="Radiología 3D">
+                    <h3>Radiología 3D</h3>
+                    <p>Diagnóstico de precisión con imagen 3D para tratamientos certeros.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALERÍA (Sala espera, zona infantil, mostrador iconos, doctor) -->
+    <section class="section-padding" id="galeria">
+        <div class="container">
+            <div class="reveal">
+                <span class="section-label">Nuestras instalaciones</span>
+                <h2 class="section-title">Conoce nuestro <em>espacio</em></h2>
+            </div>
+            <div class="gallery-grid reveal-scale">
+                <!-- FOTO 1: Sala espera sillas blancas -->
+                <div class="gallery-item tall">
+                    <img src="sala-espera1.jpg" alt="Sala de espera iSomriures" loading="lazy">
+                    <div class="gallery-label">Sala de espera</div>
+                </div>
+                <!-- FOTO 7: Sala espera azul + mural niños -->
+                <div class="gallery-item">
+                    <img src="sala-espera2.jpg" alt="Sala de espera infantil" loading="lazy">
+                    <div class="gallery-label">Zona infantil</div>
+                </div>
+                <!-- FOTO 6: Mostrador con iconos dentales -->
+                <div class="gallery-item">
+                    <img src="mostrador-iconos.jpg" alt="Mostrador con iconos dentales" loading="lazy">
+                    <div class="gallery-label">Iconos dentales</div>
+                </div>
+                <!-- FOTO 5: Zona infantil mesita -->
+                <div class="gallery-item">
+                    <img src="zona-infantil.jpg" alt="Zona de juegos iSomriures" loading="lazy">
+                    <div class="gallery-label">Área infantil</div>
+                </div>
+                <!-- FOTO 8: Dr. Rafa Vila con microscopio -->
+                <div class="gallery-item">
+                    <img src="doctor-microscopio.jpg" alt="Dr. Rafa Vila" loading="lazy">
+                    <div class="gallery-label">Dr. Rafa Vila</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIOS -->
+    <section class="section-padding bg-light" id="testimonios">
+        <div class="container">
+            <div class="reveal">
+                <span class="section-label">Opiniones</span>
+                <h2 class="section-title">Lo que dicen nuestros <em>pacientes</em></h2>
+            </div>
+            <div class="testimonials-grid stagger">
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>"Magnífica clínica, excelentes profesionales. Apuestan por la tecnología en beneficio de sus pacientes. 100% recomendable."</p>
+                    <h4>Paciente verificado · Google</h4>
+                </div>
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>"Trato muy cercano. Se nota que les gusta lo que hacen y se implican mucho en el tratamiento."</p>
+                    <h4>Paciente verificado · Google</h4>
+                </div>
+                <div class="testimonial">
+                    <div class="stars">★★★★★</div>
+                    <p>"Seriedad, amabilidad, todos muy cariñosos. El resultado ha sido mejor de lo que esperaba."</p>
+                    <h4>Paciente verificado · Google</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section-padding" id="faq">
+        <div class="container">
+            <div class="reveal">
+                <span class="section-label">Preguntas frecuentes</span>
+                <h2 class="section-title">¿Tienes <em>dudas?</em></h2>
+            </div>
+            <div class="faq-list reveal">
+                <div class="faq-item">
+                    <div class="faq-question">¿Aceptáis la seguridad social?<div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+                    <div class="faq-answer">Trabajamos con mutualidades y aseguradoras privadas. Contáctanos para saber si tu compañía tiene convenio con nosotros.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">¿Cómo puedo pedir cita?<div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+                    <div class="faq-answer">Puedes llamarnos al 962 01 88 11, enviarnos un WhatsApp al 647 586 474, o venir directamente a C/ Hort dels Frares, 66.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">¿Tenéis parking para pacientes?<div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+                    <div class="faq-answer">Sí. Disponemos de plazas reservadas en C/ Francisco Arbona y C/ Reyes Católicos de Alzira, a pocos metros.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question">¿Atendéis urgencias dentales?<div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div>
+                    <div class="faq-answer">Sí, atendemos urgencias. Llámanos al 647 586 474 y te atenderemos lo antes posible.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="section-padding bg-light" id="contacto">
+        <div class="container">
+            <div class="reveal">
+                <span class="section-label">Contacto</span>
+                <h2 class="section-title">Estamos aquí para <em>ti</em></h2>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info reveal-left">
+                    <a href="tel:962018811" class="contact-item">
+                        <div class="icon">📞</div>
+                        <div><h4>Alzira</h4><p>962 01 88 11</p></div>
+                    </a>
+                    <a href="tel:961730179" class="contact-item">
+                        <div class="icon">📞</div>
+                        <div><h4>Cullera</h4><p>96 173 01 79</p></div>
+                    </a>
+                    <a href="tel:647586474" class="contact-item">
+                        <div class="icon">📱</div>
+                        <div><h4>Urgencias</h4><p>647 586 474</p></div>
+                    </a>
+                    <a href="mailto:info@isomriures.com" class="contact-item">
+                        <div class="icon">✉️</div>
+                        <div><h4>Email</h4><p>info@isomriures.com</p></div>
+                    </a>
+                    <a href="https://maps.app.goo.gl/iEDpqGqWiJPfaCWeA" target="_blank" class="contact-item">
+                        <div class="icon">📍</div>
+                        <div><h4>Dirección</h4><p>C/ Hort dels Frares, 66 · Alzira</p></div>
+                    </a>
+                </div>
+                <div class="map-container reveal-right">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3078.5!2d-0.4354537!3d39.1503447!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd61baa1b095b69b%3A0xb13022121ca6f7d7!2siSomriures%20Alzira!5e0!3m2!1ses!2ses!4v1700000000000!5m2!1ses!2ses"
+                        allowfullscreen=""
+                        loading="lazy"
+                        title="Ubicación iSomriures Alzira">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="cta-section reveal">
+        <h2>¿Listo para recuperar<br>tu mejor <em>sonrisa?</em></h2>
+        <p>Pide tu cita ahora. Nuestro equipo te asesorará sobre el tratamiento más adecuado para ti, sin compromiso.</p>
+        <div class="cta-buttons">
+            <a href="tel:962018811" class="cta-white">Llamar Ahora</a>
+            <a href="https://api.whatsapp.com/send?phone=34962018811&text=Hola,%20quería%20pedir%20cita" target="_blank" class="cta-ghost">WhatsApp</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <div>
+                <a href="#" class="logo">
+                    <svg viewBox="0 0 24 24" style="width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    iSomriures
+                </a>
+                <p>Centros Dentales de Vanguardia.<br>Odontología de calidad con el trato cercano de siempre.</p>
+                <p style="margin-top:8px;">C/ Hort dels Frares, 66 · 46600 Alzira, Valencia</p>
+                <p>Dr. Rafa Vila Tello · Nº Col. 46002657</p>
+            </div>
+            <div class="footer-col">
+                <h4>Tratamientos</h4>
+                <ul>
+                    <li><a href="#tratamientos">Odontología General</a></li>
+                    <li><a href="#tratamientos">Blanqueamiento</a></li>
+                    <li><a href="#tratamientos">Implantes Dentales</a></li>
+                    <li><a href="#tratamientos">Ortodoncia</a></li>
+                    <li><a href="#tratamientos">Odontopediatría</a></li>
+                    <li><a href="#tratamientos">Radiología 3D</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Clínica</h4>
+                <ul>
+                    <li><a href="#nosotros">Nosotros</a></li>
+                    <li><a href="#galeria">Galería</a></li>
+                    <li><a href="#testimonios">Opiniones</a></li>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                    <li><a href="tel:962018811">Llamar: 962 01 88 11</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 iSomriures Alzira · Todos los derechos reservados
+        </div>
+    </footer>
+
+    <!-- ============================================
+    JAVASCRIPT
+    ============================================ -->
+    <script>
+        // LOADER
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1400);
+        });
+
+        // CURSOR PERSONALIZADO
+        (function() {
+            if (window.innerWidth < 769) return;
+            const dot = document.getElementById('cursor-dot');
+            const ring = document.getElementById('cursor-ring');
+            let mouseX = 0, mouseY = 0;
+            let ringX = 0, ringY = 0;
+
+            document.addEventListener('mousemove', function(e) {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                dot.style.left = mouseX + 'px';
+                dot.style.top = mouseY + 'px';
+            });
+
+            function animateRing() {
+                ringX += (mouseX - ringX) * 0.1;
+                ringY += (mouseY - ringY) * 0.1;
+                ring.style.left = ringX + 'px';
+                ring.style.top = ringY + 'px';
+                requestAnimationFrame(animateRing);
+            }
+            animateRing();
+
+            document.querySelectorAll('a, button, .service-card, .testimonial, .value-item, .gallery-item, .faq-question, .contact-item').forEach(function(el) {
+                el.classList.add('hoverable');
+                el.addEventListener('mouseenter', function() { document.body.classList.add('hoverable'); });
+                el.addEventListener('mouseleave', function() { document.body.classList.remove('hoverable'); });
+            });
+
+            document.addEventListener('mouseout', function(e) {
+                if (e.relatedTarget === null) {
+                    dot.style.opacity = '0';
+                    ring.style.opacity = '0';
+                }
+            });
+            document.addEventListener('mouseover', function() {
+                dot.style.opacity = '1';
+                ring.style.opacity = '0.45';
+            });
+        })();
+
+        // BARRA DE PROGRESO
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            document.getElementById('scroll-progress').style.width = progress + '%';
+        });
+
+        // BOTÓN VOLVER ARRIBA
+        window.addEventListener('scroll', function() {
+            const btn = document.getElementById('back-to-top');
+            if (window.scrollY > 400) {
+                btn.classList.add('visible');
+            } else {
+                btn.classList.remove('visible');
+            }
+        });
+
+        // PARTÍCULAS
+        (function() {
+            const container = document.getElementById('particles-container');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 6 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 18 + 8) + 's';
+                particle.style.animationDelay = (Math.random() * 12) + 's';
+                container.appendChild(particle);
+            }
+        })();
+
+        // SCROLL REVEAL
+        const revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .stagger').forEach(function(el) {
+            revealObserver.observe(el);
+        });
+
+        // CONTADORES ANIMADOS
+        const counterObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseFloat(el.dataset.target);
+                    const prefix = el.dataset.prefix || '';
+                    const suffix = el.dataset.suffix || '';
+                    const decimals = parseInt(el.dataset.decimals) || 0;
+                    const duration = 1800;
+                    const start = performance.now();
+
+                    function animateCounter(time) {
+                        const progress = Math.min((time - start) / duration, 1);
+                        const eased = 1 - Math.pow(1 - progress, 4);
+                        const current = eased * target;
+                        el.textContent = prefix + current.toFixed(decimals) + suffix;
+                        if (progress < 1) {
+                            requestAnimationFrame(animateCounter);
+                        } else {
+                            el.textContent = prefix + target.toFixed(decimals) + suffix;
+                        }
+                    }
+                    requestAnimationFrame(animateCounter);
+                    counterObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.stat-item .value').forEach(function(el) {
+            counterObserver.observe(el);
+        });
+
+        // ACORDEÓN FAQ
+        document.querySelectorAll('.faq-question').forEach(function(q) {
+            q.addEventListener('click', function() {
+                const parent = q.parentElement;
+                const isOpen = parent.classList.contains('open');
+
+                document.querySelectorAll('.faq-item').forEach(function(item) {
+                    item.classList.remove('open');
+                });
+
+                if (!isOpen) {
+                    parent.classList.add('open');
+                }
+            });
+        });
+
+        // MENÚ MÓVIL
+        const toggle = document.querySelector('.menu-toggle');
+        const mobileNav = document.querySelector('.nav-mobile');
+
+        toggle.addEventListener('click', function() {
+            mobileNav.classList.toggle('open');
+        });
+
+        mobileNav.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                mobileNav.classList.remove('open');
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('nav')) {
+                mobileNav.classList.remove('open');
+            }
+        });
+
+        console.log('🚀 iSomriures Alzira cargada con todas las animaciones y fotos reales.');
+    </script>
+</body>
+</html>
